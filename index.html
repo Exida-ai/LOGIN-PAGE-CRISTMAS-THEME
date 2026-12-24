@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Sign In</title>
+  <style>
+    :root {
+      --bg: #06131c;
+      --card: rgba(10, 26, 36, 0.84);
+      --gold: #fbbf24;
+      --red: #e11d48;
+      --green: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(16, 185, 129, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 20%, rgba(225, 29, 72, 0.2), transparent 45%),
+        linear-gradient(170deg, #040b12, var(--bg));
+      display: grid;
+      place-items: center;
+      padding: 2.5rem 1rem;
+      overflow: hidden;
+    }
+    .lights {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; justify-content: space-around; padding: 0 1rem;
+      pointer-events: none; z-index: 3;
+    }
+    .lights i {
+      width: 10px; height: 15px; border-radius: 50%; margin-top: 6px;
+      animation: blink 1.8s infinite alternate;
+    }
+    .lights i:nth-child(3n+1) { background: var(--red); box-shadow: 0 3px 14px var(--red); }
+    .lights i:nth-child(3n+2) { background: var(--gold); box-shadow: 0 3px 14px var(--gold); animation-delay: .5s; }
+    .lights i:nth-child(3n) { background: var(--green); box-shadow: 0 3px 14px var(--green); animation-delay: 1s; }
+    @keyframes blink { from { opacity: .45; } to { opacity: 1; } }
+
+    .snow { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+    .flake { position: absolute; top: -12px; color: #fff; animation: fall linear infinite; }
+    @keyframes fall { to { transform: translateY(105vh); } }
+
+    .card {
+      position: relative; z-index: 4; width: 100%; max-width: 390px;
+      background: var(--card); backdrop-filter: blur(16px);
+      border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 16px;
+      padding: 2rem 1.75rem; box-shadow: 0 24px 50px rgba(0, 0, 0, .55);
+    }
+    .tag {
+      display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--gold); background: rgba(251, 191, 36, .14);
+      padding: .28rem .65rem; border-radius: 999px; margin-bottom: .75rem;
+    }
+    h1 { font-size: 1.55rem; margin-bottom: .25rem; }
+    p.sub { color: var(--muted); font-size: .9rem; margin-bottom: 1.35rem; }
+    label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: .35rem; }
+    .field { margin-bottom: 1rem; position: relative; }
+    input {
+      width: 100%; padding: .7rem .8rem; border-radius: 10px; font-size: .95rem;
+      color: var(--text); background: rgba(4, 11, 18, .75);
+      border: 1px solid rgba(148, 163, 184, .25); outline: none;
+    }
+    input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(251, 191, 36, .18); }
+    .toggle {
+      position: absolute; right: .55rem; top: 1.78rem;
+      background: none; border: none; color: var(--gold); font-size: .78rem;
+      font-weight: 600; cursor: pointer;
+    }
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: .82rem; color: var(--muted); margin-bottom: 1.25rem;
+    }
+    .row a { color: var(--gold); text-decoration: none; }
+    button.btn {
+      width: 100%; padding: .75rem; border: none; border-radius: 10px;
+      font-size: .95rem; font-weight: 700; color: #fff; cursor: pointer;
+      background: linear-gradient(135deg, var(--red), #9f1239);
+    }
+    #msg { margin-top: .85rem; font-size: .84rem; min-height: 1.2rem; color: #6ee7b7; }
+    #msg.err { color: #fda4af; }
+    @media (prefers-reduced-motion: reduce) { .lights i, .flake { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="lights" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+
+  <main class="card">
+    <span class="tag">✦ Holiday Edition</span>
+    <h1>Merry &amp; Bright</h1>
+    <p class="sub">Sign in to your account.</p>
+
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="you@example.com" required />
+      </div>
+      <div class="field">
+        <label for="pass">Password</label>
+        <input id="pass" type="password" placeholder="••••••••" required />
+        <button type="button" class="toggle" id="toggle">Show</button>
+      </div>
+      <div class="row">
+        <label style="margin:0;font-weight:400;cursor:pointer;"><input type="checkbox" /> Remember me</label>
+        <a href="#reset">Forgot password?</a>
+      </div>
+      <button class="btn" type="submit">Sign In</button>
+      <p id="msg" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script>
+    const snow = document.getElementById("snow");
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      for (let i = 0; i < 24; i++) {
+        const f = document.createElement("span");
+        f.className = "flake";
+        f.textContent = "❄";
+        f.style.left = Math.random() * 100 + "%";
+        f.style.fontSize = (0.65 + Math.random() * 0.7) + "rem";
+        f.style.opacity = (0.3 + Math.random() * 0.6).toFixed(2);
+        const d = 6 + Math.random() * 7;
+        f.style.animationDuration = d + "s";
+        f.style.animationDelay = (-Math.random() * d) + "s";
+        snow.appendChild(f);
+      }
+    }
+
+    const pass = document.getElementById("pass");
+    const toggle = document.getElementById("toggle");
+    toggle.onclick = () => {
+      const hidden = pass.type === "password";
+      pass.type = hidden ? "text" : "password";
+      toggle.textContent = hidden ? "Hide" : "Show";
+    };
+
+    const form = document.getElementById("form");
+    const email = document.getElementById("email");
+    const msg = document.getElementById("msg");
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      msg.className = "";
+      if (!email.value.includes("@")) {
+        msg.textContent = "Enter a valid email address.";
+        msg.classList.add("err");
+        return;
+      }
+      if (pass.value.length < 6) {
+        msg.textContent = "Password must be at least 6 characters.";
+        msg.classList.add("err");
+        return;
+      }
+      msg.textContent = `Signing in ${email.value.trim()}...`;
+    };
+  </script>
+</body>
+</html>
